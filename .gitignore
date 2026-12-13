@@ -6,5 +6,6 @@ __pycache__/
 web/node_modules/
 web/dist/
 HANDOFF.md
+CLAUDE.local.md
 .dev.vars
 .wrangler/

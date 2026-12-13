@@ -6,8 +6,9 @@ A self-run flight search with no ranking bias. `search.py` pulls real round-trip
   it flags risky or tight connections.
 - **Google Flights**, via fast-flights, used as a baseline.
 
-It sorts by price, then duration, and saves every run to `results/`. Duffel was dropped because live
-access requires a registered business; the code is in the git history.
+It sorts by price, then duration, and saves every run to `results/`. These two sources are settled:
+Duffel needs a registered business for live access (its code is in the git history), Amadeus
+Self-Service shut down in July 2026, and Kiwi's API is closed to new signups.
 
 ## Setup
 ```
@@ -31,9 +32,10 @@ Run `.venv/bin/python server.py`, then open http://localhost:8000. It listens on
 - **Sky stills:** the hero shows a still of the clouds (`web/public/sky/`) until the live ones have drawn. After changing `web/src/vantaSky.js` or its colours, run `npm run build`, then `.venv/bin/python posters.py`, then build again. It needs a GPU.
 - **Currencies:** only the 30 that api.frankfurter.dev converts will work. Matrix quotes in CAD here, so any other code makes a CLI Matrix run fail mid-search. The page's currency dropdown lists exactly those 30.
 - **Tests:** `npm test` in `web/` runs the unit tests in `web/test/` (Node's own runner, no dependencies) on the page's plain modules. `.venv/bin/python tests/test_site.py` drives the built site in headless Chromium against `server.py` in-process: searches replay `tests/test_site_run.json` (the first rows of a real run), the model is a stand-in, and nothing is written to `results/`. Build first.
-- **Checking the site:** run `npm run build`, then serve in-process on a free port with `ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)` and drive it with Playwright. Port 8000 is usually the user's own server, and OrbStack holds 8001.
-- **Public site (`worker/`):** a Cloudflare Worker on the free plan of the owner's personal Cloudflare account, live at https://altaria.macwell.workers.dev. It serves `web/dist/` and the same API in JavaScript, Google only: `web/src/flights.js` ports search.py's Google side and `worker/ai.js` ports ai.py's checks with Gemini reading (`GEMINI_API_KEY` secret). On Gemini's free tier, Google may use what visitors type into the trip box. The free plan allows 10ms of CPU and 50 subrequests a request, so its `/api/search` only checks the query and answers a plan with `drive: true`, and the page runs it (`web/src/drive.js`) through `/api/google`, one Google request per call. A Durable Object (`Caps`) counts Google requests (4,000) and Gemini readings (400) per UTC day. A search never shows saved fares in place of its own: once the day's Google requests are used up, it says so. Its `/api/example` answers null, so the fare pass and board show the visitor's own last search, kept in their browser by `web/src/example.js`. Build `web/` first, then `cd worker && npx wrangler@4 dev` (http://localhost:8787), or `npx wrangler@4 deploy` from `worker/` to publish.
-- **Design work:** the design brief lives in `.claude/agents/site-builder.md`, so a redesign or a new section goes to the `site-builder` agent (it only loads when Claude is started from this folder). For a small fix, read the brief and make the change yourself. Run one agent on `web/` at a time, since two agents editing the same files overwrite each other.
+- **Checking the site:** run `npm run build`, then serve in-process on a free port with `ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)` and drive it with Playwright. Port 8000 is usually the user's own server, and OrbStack holds 8001. A real search through `server.py` or the CLI saves to `results/` and becomes the local hero and board, so for a live check call `search.run_search` directly, or delete what the check saved.
+- **README screenshots (`docs/`):** 1440x900 at 1.5x. The hero shots draw the sky on the GPU; the rest replay a saved run with a canned trip-box answer. No script for them is kept.
+- **Public site (`worker/`):** a Cloudflare Worker on the free plan of the owner's personal Cloudflare account, live at https://altaria.macwell.workers.dev. It serves `web/dist/` and the same API in JavaScript, Google only: `web/src/flights.js` ports search.py's Google side and `worker/ai.js` ports ai.py's checks with Gemini reading (`GEMINI_API_KEY` secret). On Gemini's free tier, Google may use what visitors type into the trip box. The free plan allows 10ms of CPU and 50 subrequests a request, so its `/api/search` only checks the query and answers a plan with `drive: true`, and the page runs it (`web/src/drive.js`) through `/api/google`, one Google request per call. A Durable Object (`Caps`) counts Google requests (4,000) and Gemini readings (400) per UTC day. A search never shows saved fares in place of its own: once the day's Google requests are used up, it says so. Its `/api/example` answers null, so the fare pass and board show the visitor's own last search, kept in their browser by `web/src/example.js`. Build `web/` first, then `cd worker && npx wrangler@4 dev` (http://localhost:8787). To publish, run `npm run deploy` from `worker/`: it builds `web/` and deploys, and `/api/version` then answers the commit that is live (the site doesn't follow `main` by itself).
+- **Design work:** the design brief lives in `.claude/agents/site-builder.md`, so a redesign or a new section goes to the `site-builder` agent (it only loads when Claude is started from this folder). For a small fix, read the brief and make the change yourself. The agent works from the brief as it was when the session started, so after editing the brief tell it to read the file again. Run one agent on `web/` at a time, since two agents editing the same files overwrite each other.
 
 ## Claude's job here
 The user describes a trip in plain English. Claude turns it into one or more `search.py` calls and
@@ -64,7 +66,8 @@ reports what comes back.
   format. `tests/test_search.py` uses a real saved payload.
 - Matrix has no API. `matrix()` drives the real page in headless Chromium, because each search needs a
   Google BotGuard token. It rewrites the outgoing `/v1/search` request, takes about 30s per date pair,
-  and will break if the page's form labels change.
+  and will break if the page's form labels change. No test drives it live: to check it, run one date
+  pair through `search.run_search(..., ["matrix"], ...)`.
 - Matrix lists marketing flight numbers (AC9104) while Google lists operating ones (LH471), so the
   same flight can appear under two numbers.
 - A Google row whose return was looked up links to Google's booking page for its exact outbound and
