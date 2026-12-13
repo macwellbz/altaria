@@ -19,7 +19,10 @@ from pathlib import Path
 from fast_flights import Query
 
 AT_ONCE = 5   # Google requests in flight at once: date pairs, then returns
-DETAIL = 25   # the cheapest fares whose return flights are looked up; the rest keep only their return date
+# The cheapest fares whose return flights are looked up; the rest keep only their return date. Looking up every
+# return would change no price: Google prices each outbound as the whole round trip (14 of 14 live fares matched
+# to the dollar after their lookup, 2026-11-23).
+DETAIL = 25
 MAX_AIRPORTS = 4   # airports on each side of a site search or a trip reading, joined by commas: "EDI,GLA"
 
 
@@ -317,7 +320,13 @@ def print_compare(rows, pairs, currency):
               f"(negative = Matrix cheaper)")
 
 
-def run_search(orig, dest, pairs, sources, currency, arrive_between=None, progress=lambda *a: None,
+def report_failure(src, out, ret, result):
+    """run_search's progress when the caller gives none: a search that failed says so, not just zero rows."""
+    if isinstance(result, Exception):
+        print(f"{src} {out} / {ret} failed: {result!r}", file=sys.stderr)
+
+
+def run_search(orig, dest, pairs, sources, currency, arrive_between=None, progress=report_failure,
                max_stops=None):
     """Search each (out, ret) date pair on each source. Returns deduped rows sorted by price, then duration.
     Google's pairs go AT_ONCE at a time, then the DETAIL cheapest Google fares get their return flights.

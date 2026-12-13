@@ -1,4 +1,7 @@
 """Run: python tests/test_search.py. Fixtures are real Google and ITA Matrix responses (YYZ-VNO, 2026-12-29/2027-01-12)."""
+import contextlib
+import copy
+import io
 import json
 import sys
 from pathlib import Path
@@ -65,6 +68,26 @@ assert [r["flights"] for r in found] == ["KL692 BT962"] * 3 and asked["returns"]
 
 found, asked = search_with_stub(pairs[:2], dest="EDI,GLA")
 assert asked == {"pairs": 2, "returns": 4}, "one request a date pair covers every airport"
+
+asked = []
+fast_flights.fetch_flights_html = lambda q: asked.append(q.to_str()) or PAGE
+found = search.run_search("YYZ", "EDI,GLA", pairs[:2], ["google"], "CAD")
+assert found and {search.google_query("YYZ", "EDI,GLA", r["search_out"], r["search_ret"], "CAD", None, r["segments"]).to_str()
+                  for r in found} <= set(asked), "a return lookup keeps every airport the search named"
+
+search.matrix = lambda *a: copy.deepcopy([sas, ac_m])   # Matrix fares link to Google too: Matrix's own links run no search
+found = search.run_search("YYZ", "VNO", pairs[:1], ["matrix"], sas["currency"])
+assert found and all(r["link"] == search.google_query("YYZ", "VNO", *pairs[0], sas["currency"]).url() for r in found)
+
+
+def broken(*a):
+    raise RuntimeError("the page changed")
+
+
+search.matrix, said = broken, io.StringIO()
+with contextlib.redirect_stderr(said):
+    assert search.run_search("YYZ", "VNO", pairs[:1], ["matrix"], "CAD") == []
+assert said.getvalue(), "a source that fails says so, even when the caller passes no progress"
 
 tries = {}   # a page that comes back without results is asked once more, for a date pair and a return alike
 
