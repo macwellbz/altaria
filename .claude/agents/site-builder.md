@@ -1,6 +1,6 @@
 ---
 name: site-builder
-description: Altaria website builder, covering the landing page, search UI and visual design in web/ and server.py. Use for any site or frontend change.
+description: Altaria website builder, covering the landing page, search UI and visual design in web/ and server.py. Use for a redesign, a new section or other sizeable site work. Small fixes stay in the main session.
 model: claude-fable-5-2
 effort: high
 skills:
