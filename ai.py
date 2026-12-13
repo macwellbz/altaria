@@ -197,9 +197,12 @@ class Claude:
         args = [self.exe, "-p", "--safe-mode", "--strict-mcp-config", "--disable-slash-commands", "--tools", "",
                 "--no-session-persistence", "--output-format", "json", "--json-schema", json.dumps(schema()),
                 "--system-prompt", system] + (["--model", self.model] if self.model else [])
+        # A server started from inside Claude Code would hand its session to this child, so those variables stay behind.
+        env = {k: v for k, v in os.environ.items()
+               if k == "CLAUDE_CONFIG_DIR" or not k.startswith(("CLAUDE", "ANTHROPIC_"))}
         with tempfile.TemporaryDirectory(prefix="altaria-ai-") as cwd:
-            p = subprocess.Popen(args, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                 encoding="utf-8", errors="replace", start_new_session=True)
+            p = subprocess.Popen(args, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                 stderr=subprocess.PIPE, encoding="utf-8", errors="replace", start_new_session=True)
             try:
                 out, err = p.communicate(user, timeout=timeout)   # the trip goes in on stdin, never as an argument
             except subprocess.TimeoutExpired:

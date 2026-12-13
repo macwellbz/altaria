@@ -145,7 +145,7 @@ log = os.environ["FAKE_CLAUDE_LOG"]
 before = len(open(log).readlines()) if os.path.exists(log) else 0
 with open(log, "a") as f:
     f.write(json.dumps({"argv": sys.argv[1:], "cwd": os.getcwd(), "files": os.listdir("."),
-                        "stdin": sys.stdin.read(), "pid": os.getpid()}) + "\n")
+                        "stdin": sys.stdin.read(), "pid": os.getpid(), "env": sorted(os.environ)}) + "\n")
 mode, answer = os.environ["FAKE_CLAUDE"], json.loads(os.environ["FAKE_CLAUDE_ANSWER"])
 if mode == "garbage-then-ok":
     mode = "ok" if before else "garbage"
@@ -249,8 +249,10 @@ fails(lambda: ai.read_trip(ai.Ollama("gone"), TRIP, TODAY), "Ollama answered 404
 
 p, _ = use("claude")
 fake_claude("ok")
+os.environ.update(CLAUDECODE="1", CLAUDE_CODE_SESSION_ID="a-session", ANTHROPIC_API_KEY="a-key")   # as inside Claude Code
 assert ai.read_trip(p, TRIP, TODAY) == {"fields": ANSWER, "missing": ["arr-from"], "dropped": []}
 call = calls()[-1]
+assert not [k for k in call["env"] if k.startswith(("CLAUDE", "ANTHROPIC"))], "the session it was started from stays behind"
 argv = call["argv"]
 assert argv[0] == "-p" and {"--safe-mode", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"} <= set(argv)
 assert argv[argv.index("--tools") + 1] == "" and argv[argv.index("--output-format") + 1] == "json" and "--model" not in argv
