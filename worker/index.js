@@ -7,7 +7,9 @@ import { CURRENCIES } from "../web/src/currencies.js";
 import { MAX_AIRPORTS, arrivalWindow, cheapestReturn, dateRange, googleQuery, isDate, parseGoogle } from "../web/src/flights.js";
 import { Gemini, ProviderError, readTrip } from "./ai.js";
 
-const GOOGLE_PER_DAY = 4000;   // Google requests a day, for everyone: a search takes one a date pair, plus up to 25 returns
+// Google requests a day, for everyone: a search takes one a date pair, plus up to 25 returns. The cap keeps
+// Google from blocking the Cloudflare addresses this Worker shares with others.
+const GOOGLE_PER_DAY = 4000;
 const GEMINI_PER_DAY = 400;    // trip readings a day; the free tier allows 500, and resets at midnight Pacific
 const MAX_PAIRS = 100;         // date pairs in one search
 const MODEL = "gemini-3.5-flash-lite";
@@ -179,6 +181,8 @@ export default {
         return json(null);
       case "GET /api/ai":
         return json(await aiStatus(env, caps));
+      case "GET /api/version":   // the commit `npm run deploy` published, to tell whether the site is behind main
+        return json({ commit: env.COMMIT ?? null });
       case "POST /api/ai/trip":
         return trip(request, env, caps);
     }

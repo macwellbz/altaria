@@ -34,11 +34,11 @@ cd web && npm install && npm run build && cd ..
 
 Then open http://localhost:8000. The server listens on 127.0.0.1 only.
 
-The public version is a Cloudflare Worker in `worker/`. Build `web/` first, then from `worker/`:
+The public version is a Cloudflare Worker in `worker/`. From `worker/`:
 
 ```
-npx wrangler@4 dev       # http://localhost:8787
-npx wrangler@4 deploy
+npx wrangler@4 dev       # http://localhost:8787, after building web/
+npm run deploy           # builds web/ and publishes; /api/version then answers the commit
 ```
 
 Its trip reader uses Gemini and needs a `GEMINI_API_KEY`: in `worker/.dev.vars` for `wrangler dev`, and set with `npx wrangler@4 secret put GEMINI_API_KEY` once deployed.

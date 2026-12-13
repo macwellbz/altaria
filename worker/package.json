@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "npx wrangler@4 dev",
+    "deploy": "npm --prefix ../web run build && npx wrangler@4 deploy --var COMMIT:$(git describe --always --dirty)",
     "test": "node --test test/*.test.js"
   }
 }
