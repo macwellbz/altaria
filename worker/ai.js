@@ -36,7 +36,7 @@ export function instructions(today) {
 Today is ${WEEKDAYS[at(today).getUTCDay()]} ${today}. The next two weeks: ${days}.
 
 Reply with only a JSON object with exactly these keys, each value a string:
-- "from", "to": the 3-letter IATA code of the airport the trip starts from and the one it goes to. When the text offers more than one airport for either end ("Edinburgh or Glasgow"), give each, up to ${MAX_AIRPORTS}, joined by commas: "EDI,GLA". For a city with several airports, use its main international airport (Toronto YYZ, London LHR, New York JFK), never a city-wide code such as YTO, LON or NYC.
+- "from", "to": the 3-letter IATA code of the airport the trip starts from and the one it goes to. When the text offers more than one airport for either end ("Edinburgh or Glasgow"), give each, up to ${MAX_AIRPORTS}, joined by commas: "EDI,GLA". For a city with several airports, use its main international airport (Toronto YYZ, London LHR, New York JFK), never a city-wide code such as YTO, LON or NYC. For a region or country ("Scotland"), give its main international airports, up to ${MAX_AIRPORTS}.
 - "out-from", "out-to": the first and last day the outbound flight could leave.
 - "arr-from", "arr-to": the first and last day the outbound flight may land, local time at the destination. "Land by the 31st" sets only "arr-to"; "land no earlier than the 2nd" sets only "arr-from".
 - "ret-from", "ret-to": the first and last day the return flight could leave.
