@@ -15,7 +15,8 @@
 /* The backing is one sheet of frosted material: the page behind it, blurred until no word or shape survives, under a
    paper tint about as thick as the one apple.com's bars wear, so what passes beneath shows only as soft colour. It
    ends at the bar's foot in a clean edge, with a hairline under it like the cards': what scrolls beneath is cut
-   there, never left half dissolved. */
+   there, never left half dissolved. Don't fade it into the page: the owner had an earlier 24px fade removed on
+   2026-11-20, because text passing under it hung half dissolved. */
 .nav::before {
   content: "";
   position: absolute;

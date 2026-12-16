@@ -1,7 +1,7 @@
 /* The thread of searches (Search.jsx, SearchTurn.jsx), which reads as a chat's history: your sentence as the message
    you sent, on the right; then the reply, whose first message, on the left beside the site's symbol, says how the
    search went (a status line, the progress rail, the searches by date); then the answer, across the column's full
-   width, since a timetable needs all of it. */
+   width, since a timetable needs all of it. The owner asked for this look on 2026-11-19. */
 .thread {
   display: flex;
   flex-direction: column;

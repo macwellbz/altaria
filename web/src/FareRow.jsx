@@ -7,8 +7,9 @@ import { day, daysOn, fmtMin, layovers, money, stops, time, weekday } from "./he
 // One row of the fares table: the price, the outbound leg, the return leg, Matrix's warnings when any fare has
 // them, and "View flight", which ends the row. fares are the ones that share this row, the same but for their
 // return date (helpers.js, grouped): the row then gives the return flight they all share, its times without a
-// date, and after it lists those dates, each a link to its own trip in place of "View flight". The first rows rise in
-// with the brief when results land (enter, their place in that sequence) and their prices flip in.
+// date, and after it lists those dates, each a link to its own trip in place of "View flight" (the owner asked for
+// the dates after the flight on 2026-11-23). The first rows rise in with the brief when results land (enter, their
+// place in that sequence) and their prices flip in.
 export default function FareRow({ fares, cur, top, warnCol, enter }) {
   const r = fares[0], many = fares.length > 1;
   const back = r.return_depart && { depart: r.return_depart, arrive: r.return_arrive, duration: r.return_duration, stops: r.return_stops,

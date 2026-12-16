@@ -28,7 +28,8 @@ const THEMES = {
            starColor: 0xc8d6e4 },
 };
 // Vanta's shader takes its colours as written, as the three.js it was built on (r134) gave them. A newer three.js
-// would first convert each to linear light, which darkens them all.
+// would first convert each to linear light, which darkens them all. three and vanta are pinned to exact versions
+// for the same reason: after changing either, posters.py should write the same stills, byte for byte.
 ColorManagement.enabled = false;
 
 const themeName = () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
@@ -244,7 +245,7 @@ vec3 land(vec2 g, float d) {
   // a faint glow. They stand a few pixels apart at every distance, as the eye picks out only the brightest of a far
   // town: two grids of places, the finer one fading out as it crowds while one twice as coarse comes in, and each
   // pixel adds up the four nearest of each, so no lamp is ever cut off. Here and there a farm. Nothing is strung
-  // along a road.
+  // along a road: a row of lamps reads as a dotted line close up and a bright hairline toward the horizon.
   float det = gx.x * gy.y - gx.y * gy.x, lamps = 0.;
   mat2 screen = mat2(gy.y, -gx.y, -gy.x, gx.x) / (sign(det) * max(abs(det), 1e-12) * lens);   // the ground, in lens reaches on screen
   float crowd = log2(1.6 * soft / .14), level = max(0., ceil(crowd)), t = clamp(crowd - level + 1., 0., 1.);
@@ -388,7 +389,8 @@ export default function startVantaSky(host) {
   const resume = () => { if (!effect.req && visible && renderer.ready && !still()) effect.animationLoop(); };
   // The shaders compile in the background (the GPU process's own time, where the browser can say when they're done),
   // so the page goes on answering while they do: through Windows' Direct3D these two take a second or more, and
-  // drawing with them at once would hold everything up for as long. Each pass compiles for the target it draws to.
+  // drawing with them at once would hold everything up for as long, as would asking a program for its uniforms or
+  // its log before then. Each pass compiles for the target it draws to.
   // Until they're ready nothing is drawn and the clock waits, so the first frame is the very one the still shows
   // (Vanta's clock starts at one second), and the canvas comes in over it unseen (hero.css fades it).
   pause();
