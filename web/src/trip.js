@@ -2,6 +2,7 @@
 // read a trip, and what the answer does to the sentence. The answer is { fields, missing, dropped } (server.py, ai.py):
 // a value for each blank, "" for any the trip left open, the ids of those, and any value the server threw out, with
 // its reason. The model only ever fills blanks: it never sees or gives a price, and the person presses Search.
+import { NAME } from "./brand.js";
 import { localDay } from "./helpers.js";
 
 export const FIELDS = ["from", "to", "stops", "out-from", "out-to", "arr-from", "arr-to", "ret-from", "ret-to", "currency"];   // the sentence's order
@@ -25,11 +26,11 @@ export async function ask(text, today = localDay()) {
   try {
     r = await fetch("/api/ai/trip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, today }) });
   } catch {
-    return { error: "The connection to the server dropped. Try again, and if you run Altaria yourself, check that server.py is still running." };
+    return { error: `The connection to the server dropped. Try again, and if you run ${NAME} yourself, check that server.py is still running.` };
   }
   const body = await r.json().catch(() => null);
   if (r.ok && body?.fields) return { answer: body };
-  return { error: body?.error || `The server answered ${r.status} without a reason. Try again, and if you run Altaria yourself, check that server.py is up to date and running.` };
+  return { error: body?.error || `The server answered ${r.status} without a reason. Try again, and if you run ${NAME} yourself, check that server.py is up to date and running.` };
 }
 
 // The sentence once an answer is in. A blank the answer settles takes its value; every other keeps what the person

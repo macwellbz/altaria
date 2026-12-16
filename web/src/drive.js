@@ -3,6 +3,7 @@
 // outbound flights, AT_ONCE pairs at a time; each is already priced as the whole round trip. Then ask for the
 // cheapest fares' returns, and rank everything.
 // It reports through on, with the same events server.py streams: progress for each pair, then result or fail.
+import { NAME } from "./brand.js";
 import { keep } from "./example.js";
 import { arrivalWindow, arrivesWithin, rank } from "./flights.js";
 
@@ -16,10 +17,10 @@ async function call(params, signal, again = true) {
   let got;
   try {
     const r = await fetch(`/api/google?${params}`, { signal });
-    got = (await r.json().catch(() => null)) || { error: `Altaria's server answered ${r.status}.` };
+    got = (await r.json().catch(() => null)) || { error: `${NAME}'s server answered ${r.status}.` };
   } catch (e) {
     if (signal.aborted) throw e;
-    got = { error: "Couldn't reach Altaria's server." };
+    got = { error: `Couldn't reach ${NAME}'s server.` };
   }
   return got.error && !got.cap && again ? call(params, signal, false) : got;
 }
