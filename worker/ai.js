@@ -2,6 +2,7 @@
 // blanks. The model only fills blanks. It never sees, makes or changes a fare, and check() tests every value it
 // returns against the airport list, the form's currencies and the calendar before the page sees it. The checks and
 // the instructions are ai.py's, line for line (worker/test/ai.test.js compares them).
+import { NAME } from "../web/src/brand.js";
 import { CURRENCIES } from "../web/src/currencies.js";
 import { MAX_AIRPORTS } from "../web/src/flights.js";
 
@@ -96,7 +97,7 @@ function settle(f, v, fields, today, airports) {
   if (f === "from" || f === "to") {   // one airport, or several joined by commas
     const parts = v.split(",").map((c) => c.trim());
     const bad = parts.find((c) => !airports.has(c.toUpperCase()));
-    if (bad !== undefined) return [null, `${bad || v} isn't an airport code on Altaria's list.`];
+    if (bad !== undefined) return [null, `${bad || v} isn't an airport code on ${NAME}'s list.`];
     const codes = [...new Set(parts.map((c) => c.toUpperCase()))];
     if (codes.length > MAX_AIRPORTS) return [null, `That's more than ${MAX_AIRPORTS} airports.`];
     if (f === "to" && codes.some((c) => fields.from.split(",").includes(c))) return [null, "That's the same airport as the origin."];

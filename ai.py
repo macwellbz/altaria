@@ -25,6 +25,8 @@ from pathlib import Path
 from search import MAX_AIRPORTS
 
 ROOT = Path(__file__).parent
+# The product's name is written once, in web/src/brand.js (web/lint.js keeps it so).
+NAME = re.search(r'NAME = "([^"]+)"', (ROOT / "web" / "src" / "brand.js").read_text()).group(1)
 OLLAMA = "http://127.0.0.1:11434"
 TIMEOUT = 60      # seconds for one trip, its retry included
 FRESH_FOR = 15    # seconds a provider check is reused, so GET /api/ai stays cheap
@@ -137,7 +139,7 @@ def settle(f, v, fields, today):
         parts = [c.strip() for c in v.split(",")]
         bad = next((c for c in parts if c.upper() not in airports()), None)
         if bad is not None:
-            return None, f"{bad or v} isn't an airport code on Altaria's list."
+            return None, f"{bad or v} isn't an airport code on {NAME}'s list."
         codes = list(dict.fromkeys(c.upper() for c in parts))
         if len(codes) > MAX_AIRPORTS:
             return None, f"That's more than {MAX_AIRPORTS} airports."

@@ -108,7 +108,7 @@ class Handler(SimpleHTTPRequestHandler):
         own = {f"{h}:{p}" for h in ("localhost", "127.0.0.1") for p in (self.server.server_address[1], 5173)}  # 5173: npm run dev
         origin = self.headers.get("Origin")
         if self.headers.get("Host") not in own or (origin is not None and origin not in {f"http://{h}" for h in own}):
-            return {"error": "Altaria only answers its own page."}, 403
+            return {"error": f"{ai.NAME} only answers its own page."}, 403
         if self.headers.get_content_type() != "application/json":
             return {"error": "Send the trip as application/json."}, 415
         n = self.headers.get("Content-Length", "")
@@ -131,7 +131,7 @@ class Handler(SimpleHTTPRequestHandler):
         if not p:
             return {"error": why}, 503
         if not one_ai.acquire(blocking=False):
-            return {"error": "Altaria is still reading the last trip. Try again when it finishes."}, 429
+            return {"error": f"{ai.NAME} is still reading the last trip. Try again when it finishes."}, 429
         try:
             return ai.read_trip(p, text.strip(), today), 200
         except ai.ProviderError as e:
@@ -215,7 +215,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     server = ThreadingHTTPServer(("127.0.0.1", 8000), Handler)
-    print("Altaria on http://localhost:8000")
+    print(f"{ai.NAME} on http://localhost:8000")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

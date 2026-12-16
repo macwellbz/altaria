@@ -3,6 +3,7 @@
 // takes a Google request of 2MB for each date pair and each return it looks up, so the browser drives a search
 // (web/src/drive.js): one call here per Google request. Nothing a visitor searches is stored; the only shared state is two daily counters (Caps).
 import { DurableObject } from "cloudflare:workers";
+import { NAME } from "../web/src/brand.js";
 import { CURRENCIES } from "../web/src/currencies.js";
 import { MAX_AIRPORTS, arrivalWindow, cheapestReturn, dateRange, googleQuery, isDate, parseGoogle } from "../web/src/flights.js";
 import { Gemini, ProviderError, readTrip } from "./ai.js";
@@ -106,7 +107,7 @@ async function searchOne(q, caps) {
   }
   const [[out, ret]] = p.pairs;
   if (!(await caps.take("google", GOOGLE_PER_DAY))) {
-    return json({ error: "Altaria has used up today's searches. Try again after midnight UTC.", cap: true }, 429);
+    return json({ error: `${NAME} has used up today's searches. Try again after midnight UTC.`, cap: true }, 429);
   }
   try {
     if (pick) {
@@ -164,7 +165,7 @@ export default {
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     // Only this site's own page may spend searches and readings (a browser always says where a request comes from).
     const site = request.headers.get("Sec-Fetch-Site");
-    if (site && site !== "same-origin") return json({ error: "Altaria only answers its own page." }, 403);
+    if (site && site !== "same-origin") return json({ error: `${NAME} only answers its own page.` }, 403);
     const caps = env.CAPS.get(env.CAPS.idFromName("caps"));
     const q = url.searchParams;
     switch (`${request.method} ${url.pathname}`) {
