@@ -22,8 +22,8 @@
 /* The composer (SearchForm.jsx): one sheet holding two forms, the trip box, when there's a model to read with, and
    the sentence below it. It is drawn like the page's other cards, and everything on it follows three rules. What you
    write goes on a ruled line: your own words on the long line at the top, each value on a short one in the sentence.
-   Each form ends in its action, a pill, and beside the pill, in small type, what the action did or will do. And all
-   of it shares one left edge. */
+   Each form ends in its action, a button, and beside the button, in small type, what the action did or will do. And
+   all of it shares one left edge. */
 .composer {
   --pad: clamp(16px, 4vw, 40px);
   /* The sentence's size on this sheet: the token's, down to the body's on a sheet too narrow for the token's
@@ -44,8 +44,8 @@
   gap: var(--s-6);
 }
 
-/* Both forms end the same way: the pill, then what it says, which goes under the pill where there's no room beside
-   it. */
+/* Both forms end the same way: the button, then what it says, which goes under the button where there's no room
+   beside it. */
 .trip,
 .go {
   display: flex;
@@ -54,9 +54,9 @@
   gap: var(--s-4) var(--s-5);
 }
 
-/* What a pill says. It trims its spare leading, (1.5 - 1) / 2 a side, so two lines fit a ghost pill's height and a
-   reading's answer doesn't move the sentence; and it balances its lines, so there's never a long one and a stray
-   word. */
+/* What a button says. It trims its spare leading, (1.5 - 1) / 2 a side, so two lines fit a ghost button's height
+   and a reading's answer doesn't move the sentence; and it balances its lines, so there's never a long one and a
+   stray word. */
 .trip-note,
 .go-says {
   flex: 1 1 14em;

@@ -60,7 +60,8 @@
   --s-10: 144px;
   --margin: clamp(16px, 4vw, 56px);
   --edge: max(var(--margin), (100% - 1280px) / 2);   /* the shared left and right edge of every section */
-  /* Corners: one scale, by size. Inside a rounded box, a corner is the box's less the padding between them. */
+  /* Corners: one scale, by size, and nothing is a pill. Inside a rounded box, a corner is the box's less the
+     padding between them. */
   --r-1: 4px;     /* marks and tags: a blank's tint, a badge, the focus ring */
   --r-2: 8px;     /* controls: buttons, and rows in a menu */
   --r-3: 12px;    /* menus that open over the page */
