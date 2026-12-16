@@ -102,6 +102,7 @@ The public site reads trips with Gemini instead, under a daily cap.
 ```
 .venv/bin/python tests/test_search.py     parsers and filters, on real saved responses
 .venv/bin/python tests/test_ai.py         field checks, both providers against stand-ins, the endpoints and their rejections
+cd web && npm run lint && cd ..           source rules: one place for the name, one for scrolling, no new dependency
 cd web && npm test && cd ..               44 unit tests on the page's plain modules, with Node's own runner
 .venv/bin/python tests/test_site.py       the built site in headless Chromium, with a replayed run and a stand-in model
 cd worker && npm test && cd ..            the Cloudflare version's search and trip reader, checked against the Python
