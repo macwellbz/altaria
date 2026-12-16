@@ -94,10 +94,31 @@ def visit(browser, width=1440, height=900, motion="no-preference", touch=False):
     return page
 
 
+# Text on the page that breaks the type's rules: smaller than the scale's smallest step, or in italics.
+TYPE = """() => {
+  const root = getComputedStyle(document.documentElement), least = parseFloat(root.getPropertyValue('--t-xs')) * parseFloat(root.fontSize);
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), off = new Set();
+  for (let n; (n = walk.nextNode());) {
+    const el = n.parentElement, s = getComputedStyle(el), said = n.data.trim().slice(0, 40);
+    if (!said || !el.getClientRects().length) continue;
+    if (parseFloat(s.fontSize) < least - .01) off.add(`${s.fontSize}: ${said}`);
+    if (s.fontStyle !== 'normal') off.add(`${s.fontStyle}: ${said}`);
+  }
+  return [...off];
+}"""
+# Everything the page says, to the eye and to a screen reader.
+WORDS = """() => [document.body.innerText, ...[...document.querySelectorAll('[aria-label]')].map((el) => el.ariaLabel)].join('\\n')"""
+
+
 def done(page, expected=()):
-    """No console errors but the expected ones, and no request to another origin."""
+    """However a visit ends: no console errors but the expected ones, no request to another origin, no text too small
+    or in italics, and neither of the words the owner keeps off the page."""
     assert [e for e in page.errors if not any(x in e for x in expected)] == [], page.errors
     assert all(u.startswith(URL + "/") or u.startswith(("data:", "blob:")) for u in page.urls), [u for u in page.urls if URL not in u]
+    off = page.evaluate(TYPE)
+    assert not off, f"text under the type scale's smallest step, or in italics: {off}"
+    off = re.findall(r".*(?:\bblanks\b|\bdate pairs?\b).*", page.evaluate(WORDS), re.I)
+    assert not off, f'a visitor reads "search", "date" or "trip", never "blanks" or "date pair": {off}'
     page.context.close()
 
 
